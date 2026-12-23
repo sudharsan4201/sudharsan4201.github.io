@@ -1,0 +1,850 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Sun,
+  Moon,
+  Menu,
+  X,
+  Github,
+  Linkedin,
+  Mail,
+  MapPin,
+  Download,
+  ExternalLink,
+  Copy,
+  Check,
+  ArrowRight,
+  Database,
+  Code2,
+  Brain,
+  Cloud,
+  GraduationCap,
+  Award,
+  Briefcase,
+  Terminal,
+  ChevronUp,
+  Layers
+} from 'lucide-react';
+
+// Navigation links configuration
+const NAV_LINKS = [
+  { label: 'About', href: '#about' },
+  { label: 'Skills', href: '#skills' },
+  { label: 'Projects', href: '#projects' },
+  { label: 'Education', href: '#education' },
+  { label: 'Certifications', href: '#certifications' },
+  { label: 'Contact', href: '#contact' },
+];
+
+// Technical skills grouped by category
+const SKILL_GROUPS = [
+  {
+    title: 'Languages',
+    icon: Code2,
+    skills: ['Python', 'SQL', 'Java'],
+  },
+  {
+    title: 'Data & Analytics',
+    icon: Database,
+    skills: [
+      'Pandas',
+      'NumPy',
+      'Matplotlib',
+      'SQLite',
+      'SQLAlchemy',
+      'Power BI',
+      'Tableau',
+      'BigQuery',
+    ],
+  },
+  {
+    title: 'AI & Computer Vision',
+    icon: Brain,
+    skills: ['Scikit-learn', 'YOLOv8', 'OpenCV', 'Ultralytics'],
+  },
+  {
+    title: 'Cloud & Tools',
+    icon: Cloud,
+    skills: [
+      'Google Cloud Platform (GCP)',
+      'Git',
+      'GitHub',
+      'VS Code',
+      'VirtualBox',
+      'Linux',
+    ],
+  },
+];
+
+// Featured projects data
+const PROJECTS = [
+  {
+    title: 'Subscription SaaS User Retention & Drop-Off Funnel Analysis',
+    tag: 'Data Analytics & ETL',
+    problem:
+      'SaaS businesses lose recurring revenue when user churn bottlenecks go unnoticed across onboarding and subscription stages.',
+    solution:
+      'Built an end-to-end ETL pipeline to analyze synthetic SaaS user data, identify churn bottlenecks, and visualize cohort retention and drop-off funnels.',
+    techStack: ['Python', 'Pandas', 'SQL', 'SQLite', 'SQLAlchemy', 'Power BI'],
+    githubUrl: 'https://github.com/sudharsan4201/saas-retention-analytics',
+    githubLabel: 'View Repository',
+  },
+  {
+    title: 'Smart Highway – Real-Time Accident Detection Using YOLOv8',
+    tag: 'Computer Vision',
+    problem:
+      'Delayed detection of highway accidents slows down emergency response and increases fatality risks.',
+    solution:
+      'Developed a real-time computer vision system to detect highway accidents from video feeds and trigger automated alerts for faster emergency response.',
+    techStack: ['Python', 'YOLOv8', 'OpenCV', 'Ultralytics'],
+    githubUrl: 'https://github.com/sudharsan4201',
+    githubLabel: 'View on GitHub',
+  },
+  {
+    title: 'Smart Traffic Management System (Smart India Hackathon)',
+    tag: 'AI / Smart India Hackathon',
+    problem:
+      'Static traffic signals fail to adapt to dynamic urban congestion, causing bottlenecks and wasted fuel.',
+    solution:
+      'Built an AI-based solution targeting urban traffic congestion optimization as part of the Smart India Hackathon (SIH).',
+    techStack: ['Python', 'AI/ML', 'Computer Vision'],
+    githubUrl: null,
+    githubLabel: null,
+  },
+  {
+    title: 'AI Learning Hub',
+    tag: 'Web & AI Integration',
+    problem:
+      'Students struggle to switch between tools when studying complex concepts, taking notes, and practicing code.',
+    solution:
+      'Web-based learning platform integrating AI APIs for automated concept explanations, quiz generation, note summarization, and coding assistance.',
+    techStack: ['Web Development', 'AI APIs', 'Python'],
+    githubUrl: null,
+    githubLabel: null,
+  },
+];
+
+// Certifications & virtual simulations data
+const CERTIFICATIONS = [
+  {
+    issuer: 'Google Cloud',
+    title: 'Data Analytics, Cloud Engineering & Cloud Computing Foundation',
+    type: 'Certification Track',
+    icon: Cloud,
+  },
+  {
+    issuer: 'Harvard CS50P',
+    title: 'Introduction to Programming with Python',
+    type: 'Course Certificate',
+    icon: Code2,
+  },
+  {
+    issuer: 'NASSCOM',
+    title: 'Introduction to Cloud Computing',
+    type: 'Certification',
+    icon: Award,
+  },
+  {
+    issuer: 'skillUP',
+    title: 'Introduction to Artificial Intelligence',
+    type: 'Certification',
+    icon: Brain,
+  },
+  {
+    issuer: 'Deloitte',
+    title: 'Data Analytics Virtual Job Simulation',
+    type: 'Virtual Simulation',
+    icon: Briefcase,
+  },
+  {
+    issuer: 'Vista',
+    title: 'AI in Action Virtual Job Simulation',
+    type: 'Virtual Simulation',
+    icon: Layers,
+  },
+];
+
+const STATS = [
+  { value: '7.87 CGPA', label: '80.00% equivalent' },
+  { value: '2027', label: 'Expected Grad' },
+  { value: '4+', label: 'Featured Projects' },
+  { value: '7+', label: 'Certs & Simulations' },
+];
+
+export default function App() {
+  const [darkMode, setDarkMode] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [toastVisible, setToastVisible] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  const EMAIL = 'sudharsan4206364@gmail.com';
+
+  // Inject Google Fonts (Inter + JetBrains Mono) once on mount
+  useEffect(() => {
+    const linkId = 'portfolio-google-fonts';
+    if (!document.getElementById(linkId)) {
+      const link = document.createElement('link');
+      link.id = linkId;
+      link.rel = 'stylesheet';
+      link.href =
+        'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap';
+      document.head.appendChild(link);
+    }
+  }, []);
+
+  // Track scroll position for sticky header shadow & back-to-top button
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+      setShowScrollTop(window.scrollY > 400);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Copy email to clipboard with toast notification
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+    } catch {
+      // Fallback for older browsers / restricted contexts
+      const textarea = document.createElement('textarea');
+      textarea.value = EMAIL;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+    setToastVisible(true);
+    setTimeout(() => setToastVisible(false), 2800);
+  };
+
+  // Smooth scroll handler
+  const scrollToSection = (e, href) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    const target = document.querySelector(href);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Dynamic theme tokens for crisp dark/light contrast
+  const theme = darkMode
+    ? {
+        bg: 'bg-[#0B0F19] text-slate-100',
+        navBg: scrolled
+          ? 'bg-[#0B0F19]/90 backdrop-blur-md border-b border-slate-800/80 shadow-lg shadow-black/20'
+          : 'bg-[#0B0F19]/75 backdrop-blur-sm border-b border-transparent',
+        card: 'bg-[#111827]/80 border-slate-800 hover:border-blue-500/50',
+        cardSubtle: 'bg-[#111827]/60 border-slate-800/80',
+        textMuted: 'text-slate-400',
+        textSecondary: 'text-slate-300',
+        pill: 'bg-slate-800/90 text-slate-200 border-slate-700/80 hover:border-blue-500/50 hover:text-blue-300',
+        accentBadge: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+        divider: 'border-slate-800/80',
+        secondaryBtn:
+          'bg-slate-800/80 hover:bg-slate-700/80 text-slate-100 border border-slate-700',
+        ghostBtn: 'text-slate-300 hover:text-white hover:bg-slate-800/70',
+      }
+    : {
+        bg: 'bg-slate-50 text-slate-900',
+        navBg: scrolled
+          ? 'bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm'
+          : 'bg-slate-50/80 backdrop-blur-sm border-b border-transparent',
+        card: 'bg-white border-slate-200 hover:border-blue-400 shadow-sm hover:shadow-md',
+        cardSubtle: 'bg-white border-slate-200 shadow-sm',
+        textMuted: 'text-slate-500',
+        textSecondary: 'text-slate-600',
+        pill: 'bg-slate-100 text-slate-700 border-slate-200 hover:border-blue-400 hover:text-blue-700',
+        accentBadge: 'bg-blue-50 text-blue-700 border-blue-200',
+        divider: 'border-slate-200',
+        secondaryBtn:
+          'bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 shadow-sm',
+        ghostBtn: 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60',
+      };
+
+  return (
+    <div
+      className={`min-h-screen transition-colors duration-300 ${theme.bg}`}
+      style={{ fontFamily: "'Inter', system-ui, -apple-system, sans-serif" }}
+    >
+      {/* Inline utility styles for JetBrains Mono and subtle animations */}
+      <style>{`
+        .font-mono-accent {
+          font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        html {
+          scroll-behavior: smooth;
+        }
+        @keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(12px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+          animation: fadeInUp 0.6s ease-out forwards;
+        }
+      `}</style>
+
+      {/* Sticky Top Navbar */}
+      <header className={`sticky top-0 z-50 transition-all duration-300 ${theme.navBg}`}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          {/* Brand Logo */}
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToTop();
+            }}
+            className="flex items-center gap-2 font-bold text-lg tracking-tight group"
+          >
+            <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-sm font-mono-accent shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
+              SG
+            </span>
+            <span className="hidden sm:inline">Sudharsan G</span>
+          </a>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-1">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => scrollToSection(e, link.href)}
+                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${theme.ghostBtn}`}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Right Controls: Theme Toggle + Mobile Menu */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setDarkMode((prev) => !prev)}
+              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              className={`p-2 rounded-lg transition-colors border ${
+                darkMode
+                  ? 'border-slate-700/80 bg-slate-800/70 text-amber-400 hover:bg-slate-700'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 shadow-sm'
+              }`}
+            >
+              {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
+            <button
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="Toggle navigation menu"
+              className={`md:hidden p-2 rounded-lg transition-colors border ${
+                darkMode
+                  ? 'border-slate-700/80 bg-slate-800/70 text-slate-200 hover:bg-slate-700'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Dropdown Menu */}
+        {mobileMenuOpen && (
+          <div
+            className={`md:hidden border-t px-4 pt-2 pb-4 space-y-1 ${
+              darkMode
+                ? 'bg-[#0B0F19] border-slate-800'
+                : 'bg-white border-slate-200 shadow-lg'
+            }`}
+          >
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => scrollToSection(e, link.href)}
+                className={`block px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${theme.ghostBtn}`}
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+        )}
+      </header>
+
+      <main id="top" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* 1. HERO SECTION */}
+        <section className="relative pt-14 pb-20 sm:pt-24 sm:pb-28 animate-fade-in-up">
+          {/* Subtle decorative radial glow in dark mode */}
+          {darkMode && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-[500px] h-[300px] rounded-full bg-blue-600/10 blur-[100px] -z-10"
+            />
+          )}
+
+          <div className="max-w-3xl">
+            {/* Status Badge */}
+            <div
+              className={`inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border mb-6 ${
+                darkMode
+                  ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+                  : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+              }`}
+            >
+              <span className="relative flex h-2.5 w-2.5 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+              </span>
+              <span>Available for Immediate Joining Internships &amp; Fresher Roles</span>
+            </div>
+
+            {/* Greeting & Name */}
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+              Hi, I&apos;m{' '}
+              <span className="bg-gradient-to-r from-blue-400 via-blue-500 to-indigo-500 bg-clip-text text-transparent">
+                Sudharsan G
+              </span>
+            </h1>
+
+            {/* Role Headline */}
+            <p className={`mt-4 text-lg sm:text-xl font-semibold ${theme.textSecondary}`}>
+              B.Tech AI &amp; Data Science Student{' '}
+              <span className="text-blue-500">|</span> Aspiring Data Scientist, Data Analyst &amp;
+              AI/ML Engineer
+            </p>
+
+            {/* Value Proposition */}
+            <p className={`mt-4 text-base sm:text-lg leading-relaxed max-w-2xl ${theme.textMuted}`}>
+              Final-year AI &amp; Data Science student turning raw data and computer vision models
+              into actionable, production-ready insights.
+            </p>
+
+            {/* Location Pill */}
+            <div
+              className={`mt-5 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm border font-mono-accent ${
+                darkMode
+                  ? 'bg-slate-900/70 border-slate-800 text-slate-300'
+                  : 'bg-white border-slate-200 text-slate-600 shadow-sm'
+              }`}
+            >
+              <MapPin className="w-4 h-4 text-blue-500 shrink-0" />
+              <span>Krishnagiri, Tamil Nadu, India (Open to Bengaluru, Chennai &amp; Remote)</span>
+            </div>
+
+            {/* CTA Buttons */}
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href="#projects"
+                onClick={(e) => scrollToSection(e, '#projects')}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5"
+              >
+                View Projects
+                <ArrowRight className="w-4 h-4" />
+              </a>
+
+              <a
+                href="#resume"
+                className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold transition-all hover:-translate-y-0.5 ${theme.secondaryBtn}`}
+              >
+                <Download className="w-4 h-4 text-blue-500" />
+                Download Resume (PDF)
+              </a>
+
+              <a
+                href="https://github.com/sudharsan4201"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold transition-all hover:-translate-y-0.5 ${theme.secondaryBtn}`}
+              >
+                <Github className="w-4 h-4" />
+                GitHub Profile
+                <ExternalLink className="w-3.5 h-3.5 opacity-60" />
+              </a>
+            </div>
+
+            {/* Quick Contact Copy Email */}
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button
+                onClick={handleCopyEmail}
+                className={`group inline-flex items-center gap-2 text-sm font-mono-accent px-3 py-1.5 rounded-lg border transition-colors ${
+                  darkMode
+                    ? 'border-slate-800 bg-slate-900/50 text-slate-300 hover:border-blue-500/50 hover:text-blue-400'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400 hover:text-blue-600 shadow-sm'
+                }`}
+              >
+                <Mail className="w-4 h-4 text-blue-500" />
+                <span>{EMAIL}</span>
+                {toastVisible ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-500 ml-1" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 ml-1" />
+                )}
+              </button>
+              <span className={`text-xs ${theme.textMuted}`}>Click to copy email</span>
+            </div>
+          </div>
+        </section>
+
+        {/* 2. ABOUT SECTION */}
+        <section id="about" className={`py-16 sm:py-20 border-t scroll-mt-16 ${theme.divider}`}>
+          <div className="flex items-center gap-2 mb-3">
+            <Terminal className="w-4 h-4 text-blue-500" />
+            <span className="font-mono-accent text-xs uppercase tracking-widest text-blue-500 font-semibold">
+              01. About
+            </span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-8">About Me</h2>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Bio */}
+            <div className="lg:col-span-7">
+              <p className={`text-base sm:text-lg leading-relaxed ${theme.textSecondary}`}>
+                Final-year B.Tech student in Artificial Intelligence &amp; Data Science at Paavai
+                College of Engineering (Class of 2027, 7.87 CGPA / 80%). Hands-on experience
+                building end-to-end ETL pipelines, SQL analytics dashboards, and real-time computer
+                vision applications using Python, YOLOv8, OpenCV, and Google Cloud. Passionate
+                about solving real-world business and automation problems.
+              </p>
+            </div>
+
+            {/* Highlight Stat Cards */}
+            <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+              {STATS.map((stat) => (
+                <div
+                  key={stat.label}
+                  className={`p-4 rounded-xl border transition-all duration-200 ${theme.card}`}
+                >
+                  <div className="font-mono-accent text-xl sm:text-2xl font-bold text-blue-500">
+                    {stat.value}
+                  </div>
+                  <div className={`mt-1 text-xs sm:text-sm font-medium ${theme.textMuted}`}>
+                    {stat.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 3. TECHNICAL SKILLS */}
+        <section id="skills" className={`py-16 sm:py-20 border-t scroll-mt-16 ${theme.divider}`}>
+          <div className="flex items-center gap-2 mb-3">
+            <Code2 className="w-4 h-4 text-blue-500" />
+            <span className="font-mono-accent text-xs uppercase tracking-widest text-blue-500 font-semibold">
+              02. Skills
+            </span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-8">Technical Skills</h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {SKILL_GROUPS.map((group) => {
+              const Icon = group.icon;
+              return (
+                <div
+                  key={group.title}
+                  className={`p-6 rounded-2xl border transition-all duration-200 ${theme.card}`}
+                >
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className={`p-2 rounded-lg border ${theme.accentBadge}`}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <h3 className="text-lg font-semibold">{group.title}</h3>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {group.skills.map((skill) => (
+                      <span
+                        key={skill}
+                        className={`font-mono-accent text-xs px-3 py-1.5 rounded-full border transition-colors ${theme.pill}`}
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 4. FEATURED PROJECTS */}
+        <section id="projects" className={`py-16 sm:py-20 border-t scroll-mt-16 ${theme.divider}`}>
+          <div className="flex items-center gap-2 mb-3">
+            <Layers className="w-4 h-4 text-blue-500" />
+            <span className="font-mono-accent text-xs uppercase tracking-widest text-blue-500 font-semibold">
+              03. Projects
+            </span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-8">Featured Projects</h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {PROJECTS.map((project) => (
+              <article
+                key={project.title}
+                className={`flex flex-col justify-between p-6 rounded-2xl border transition-all duration-300 hover:-translate-y-1 ${theme.card}`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span
+                      className={`font-mono-accent text-[11px] font-medium px-2.5 py-1 rounded-md border ${theme.accentBadge}`}
+                    >
+                      {project.tag}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl font-bold leading-snug mb-4">{project.title}</h3>
+
+                  <div className="space-y-3 text-sm leading-relaxed">
+                    <div>
+                      <span className="font-semibold text-blue-500">Problem: </span>
+                      <span className={theme.textSecondary}>{project.problem}</span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-emerald-500">Solution: </span>
+                      <span className={theme.textSecondary}>{project.solution}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-5 border-t border-dashed border-slate-700/40">
+                  {/* Tech Stack Badges */}
+                  <div className="flex flex-wrap gap-1.5 mb-4">
+                    {project.techStack.map((tech) => (
+                      <span
+                        key={tech}
+                        className={`font-mono-accent text-[11px] px-2.5 py-1 rounded-md border ${theme.pill}`}
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Action Link */}
+                  {project.githubUrl ? (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg transition-colors ${theme.secondaryBtn}`}
+                    >
+                      <Github className="w-4 h-4" />
+                      {project.githubLabel}
+                      <ExternalLink className="w-3.5 h-3.5 opacity-60" />
+                    </a>
+                  ) : (
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-xs font-mono-accent ${theme.textMuted}`}
+                    >
+                      Academic / Hackathon Project
+                    </span>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* 5. EDUCATION */}
+        <section id="education" className={`py-16 sm:py-20 border-t scroll-mt-16 ${theme.divider}`}>
+          <div className="flex items-center gap-2 mb-3">
+            <GraduationCap className="w-4 h-4 text-blue-500" />
+            <span className="font-mono-accent text-xs uppercase tracking-widest text-blue-500 font-semibold">
+              04. Education
+            </span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-8">Education</h2>
+
+          <div className={`p-6 sm:p-8 rounded-2xl border transition-all ${theme.card}`}>
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+              <div className="flex items-start gap-4">
+                <div className={`p-3 rounded-xl border shrink-0 ${theme.accentBadge}`}>
+                  <GraduationCap className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="text-lg sm:text-xl font-bold">
+                    B.Tech in Artificial Intelligence &amp; Data Science
+                  </h3>
+                  <p className={`mt-1 text-sm sm:text-base ${theme.textSecondary}`}>
+                    Paavai College of Engineering, Pachal, Namakkal, Tamil Nadu
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <span
+                className={`font-mono-accent text-xs px-3 py-1.5 rounded-lg border ${theme.accentBadge}`}
+              >
+                Expected Graduation: 2027
+              </span>
+              <span
+                className={`font-mono-accent text-xs px-3 py-1.5 rounded-lg border ${theme.pill}`}
+              >
+                CGPA: 7.87 (80.00% equivalent)
+              </span>
+              <span
+                className={`font-mono-accent text-xs px-3 py-1.5 rounded-lg border ${theme.pill}`}
+              >
+                Anna University Curriculum
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* 6. CERTIFICATIONS & VIRTUAL SIMULATIONS */}
+        <section
+          id="certifications"
+          className={`py-16 sm:py-20 border-t scroll-mt-16 ${theme.divider}`}
+        >
+          <div className="flex items-center gap-2 mb-3">
+            <Award className="w-4 h-4 text-blue-500" />
+            <span className="font-mono-accent text-xs uppercase tracking-widest text-blue-500 font-semibold">
+              05. Credentials
+            </span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-8">
+            Certifications &amp; Virtual Simulations
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {CERTIFICATIONS.map((cert) => {
+              const Icon = cert.icon;
+              return (
+                <div
+                  key={`${cert.issuer}-${cert.title}`}
+                  className={`p-5 rounded-2xl border transition-all duration-200 hover:-translate-y-0.5 ${theme.card}`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className={`p-2 rounded-lg border ${theme.accentBadge}`}>
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <span className={`font-mono-accent text-[11px] ${theme.textMuted}`}>
+                      {cert.type}
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-base mb-1">{cert.issuer}</h3>
+                  <p className={`text-sm leading-relaxed ${theme.textSecondary}`}>{cert.title}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 7. CONTACT / FOOTER SECTION */}
+        <section id="contact" className={`py-16 sm:py-20 border-t scroll-mt-16 ${theme.divider}`}>
+          <div
+            className={`p-8 sm:p-12 rounded-3xl border text-center relative overflow-hidden ${theme.cardSubtle}`}
+          >
+            <div className="max-w-2xl mx-auto">
+              <div className="inline-flex items-center gap-2 mb-3">
+                <Mail className="w-4 h-4 text-blue-500" />
+                <span className="font-mono-accent text-xs uppercase tracking-widest text-blue-500 font-semibold">
+                  06. Contact
+                </span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Let&apos;s Connect</h2>
+              <p className={`mt-4 text-base sm:text-lg ${theme.textMuted}`}>
+                I&apos;m actively looking for Data Science, AI/ML, Data Analytics, and Python
+                Developer internships or fresher roles. Feel free to reach out!
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <a
+                  href={`mailto:${EMAIL}`}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5"
+                >
+                  <Mail className="w-4 h-4" />
+                  {EMAIL}
+                </a>
+
+                <button
+                  onClick={handleCopyEmail}
+                  className={`inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold transition-all hover:-translate-y-0.5 ${theme.secondaryBtn}`}
+                >
+                  {toastVisible ? (
+                    <>
+                      <Check className="w-4 h-4 text-emerald-500" />
+                      Copied!
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      Copy Email
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="mt-6 flex items-center justify-center gap-4">
+                <a
+                  href="https://github.com/sudharsan4201"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-2 text-sm font-medium px-3 py-2 rounded-lg transition-colors ${theme.ghostBtn}`}
+                >
+                  <Github className="w-4 h-4" />
+                  GitHub
+                </a>
+                <a
+                  href="#linkedin"
+                  className={`inline-flex items-center gap-2 text-sm font-medium px-3 py-2 rounded-lg transition-colors ${theme.ghostBtn}`}
+                >
+                  <Linkedin className="w-4 h-4" />
+                  LinkedIn
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className={`border-t py-8 ${theme.divider}`}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+          <p className={theme.textMuted}>© 2026 Sudharsan G. Built with precision.</p>
+          <p className={`font-mono-accent text-xs ${theme.textMuted}`}>
+            Krishnagiri, Tamil Nadu, India
+          </p>
+        </div>
+      </footer>
+
+      {/* Scroll-to-top button */}
+      {showScrollTop && (
+        <button
+          onClick={scrollToTop}
+          aria-label="Scroll to top"
+          className={`fixed bottom-6 right-6 z-40 p-3 rounded-full border shadow-lg transition-all hover:-translate-y-0.5 ${
+            darkMode
+              ? 'bg-slate-800/90 border-slate-700 text-slate-200 hover:bg-blue-600 hover:border-blue-500 hover:text-white'
+              : 'bg-white border-slate-200 text-slate-700 hover:bg-blue-600 hover:border-blue-600 hover:text-white'
+          }`}
+        >
+          <ChevronUp className="w-5 h-5" />
+        </button>
+      )}
+
+      {/* Toast Notification for Copy Email */}
+      <div
+        role="status"
+        aria-live="polite"
+        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium shadow-xl border transition-all duration-300 ${
+          toastVisible
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 translate-y-4 pointer-events-none'
+        } ${
+          darkMode
+            ? 'bg-slate-900 border-emerald-500/40 text-emerald-300'
+            : 'bg-slate-900 border-slate-700 text-white'
+        }`}
+      >
+        <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+        <span>Email copied to clipboard!</span>
+      </div>
+    </div>
+  );
+}
